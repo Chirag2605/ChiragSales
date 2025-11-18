@@ -31,6 +31,9 @@ import { AddProductSheet } from './components/add-product-sheet';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy } from 'firebase/firestore';
 import type { Product } from '@/lib/definitions';
+import { EditProductSheet } from './components/edit-product-sheet';
+import { DeleteProductDialog } from './components/delete-product-dialog';
+import { useState } from 'react';
 
 export default function ProductsPage() {
   const firestore = useFirestore();
@@ -39,6 +42,20 @@ export default function ProductsPage() {
     [firestore]
   );
   const { data: products, isLoading } = useCollection<Product>(productsQuery);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+
+  const handleEdit = (product: Product) => {
+    setSelectedProduct(product);
+    setIsEditDialogOpen(true);
+  };
+
+  const handleDelete = (product: Product) => {
+    setSelectedProduct(product);
+    setIsDeleteDialogOpen(true);
+  };
+
 
   const formatPrice = (price: number | null | undefined) => {
     if (price === null || price === undefined) return '₹0.00';
@@ -54,6 +71,7 @@ export default function ProductsPage() {
 
 
   return (
+    <>
     <Card>
       <CardHeader>
         <div className="flex items-center justify-between">
@@ -128,8 +146,8 @@ export default function ProductsPage() {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                      <DropdownMenuItem>Edit</DropdownMenuItem>
-                      <DropdownMenuItem>Delete</DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => handleEdit(product)}>Edit</DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => handleDelete(product)}>Delete</DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </TableCell>
@@ -151,5 +169,20 @@ export default function ProductsPage() {
         </div>
       </CardFooter>
     </Card>
+      {selectedProduct && (
+        <>
+          <EditProductSheet 
+            isOpen={isEditDialogOpen} 
+            setIsOpen={setIsEditDialogOpen} 
+            product={selectedProduct} 
+          />
+          <DeleteProductDialog 
+            isOpen={isDeleteDialogOpen}
+            setIsOpen={setIsDeleteDialogOpen}
+            product={selectedProduct}
+          />
+        </>
+      )}
+    </>
   );
 }
