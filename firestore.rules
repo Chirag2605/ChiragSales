@@ -129,11 +129,8 @@ service cloud.firestore {
     }
 
     function getUserRole(userId) {
-      let userDoc = get(/databases/$(database)/documents/users/$(userId));
-      if (userDoc.data != null) {
-        return userDoc.data.role;
-      }
-      return 'user';
+      // Use a ternary operator for conditional logic, which is valid in security rules.
+      return get(/databases/$(database)/documents/users/$(userId)).data.role != null ? get(/databases/$(database)/documents/users/$(userId)).data.role : 'user';
     }
     
     function isAdmin() {
