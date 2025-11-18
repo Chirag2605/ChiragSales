@@ -1,3 +1,5 @@
+'use client';
+
 import Image from 'next/image';
 import { MoreHorizontal } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -26,8 +28,31 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { AddProductSheet } from './components/add-product-sheet';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection, query, orderBy } from 'firebase/firestore';
+import type { Product } from '@/lib/definitions';
 
 export default function ProductsPage() {
+  const firestore = useFirestore();
+  const productsQuery = useMemoFirebase(
+    () => (firestore ? query(collection(firestore, 'products'), orderBy('createdAt', 'desc')) : null),
+    [firestore]
+  );
+  const { data: products, isLoading } = useCollection<Product>(productsQuery);
+
+  const formatPrice = (price: number | null | undefined) => {
+    if (price === null || price === undefined) return '₹0.00';
+    return `₹${price.toFixed(2)}`;
+  };
+  
+  const formatDate = (date: any) => {
+    if (date && typeof date.toDate === 'function') {
+      return date.toDate().toLocaleDateString();
+    }
+    return 'N/A';
+  }
+
+
   return (
     <Card>
       <CardHeader>
@@ -61,12 +86,68 @@ export default function ProductsPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
+            {isLoading && (
+              <TableRow>
+                <TableCell colSpan={7} className="text-center">
+                  Loading products...
+                </TableCell>
+              </TableRow>
+            )}
+            {!isLoading && products && products.map((product) => (
+              <TableRow key={product.id}>
+                <TableCell className="hidden sm:table-cell">
+                  {product.imageUrl ? (
+                     <Image
+                      alt={product.name}
+                      className="aspect-square rounded-md object-cover"
+                      height="64"
+                      src={product.imageUrl}
+                      width="64"
+                      data-ai-hint={product.imageHint}
+                    />
+                  ) : (
+                    <div className="flex aspect-square w-16 items-center justify-center rounded-md bg-muted">
+                      <span className="text-xs text-muted-foreground">No Image</span>
+                    </div>
+                  )}
+                </TableCell>
+                <TableCell className="font-medium">{product.name}</TableCell>
+                <TableCell>
+                  <Badge variant="outline">Active</Badge>
+                </TableCell>
+                <TableCell className="hidden md:table-cell">{formatPrice(product.price)}</TableCell>
+                <TableCell className="hidden md:table-cell">0</TableCell>
+                <TableCell className="hidden md:table-cell">{formatDate(product.createdAt)}</TableCell>
+                <TableCell>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button aria-haspopup="true" size="icon" variant="ghost">
+                        <MoreHorizontal className="h-4 w-4" />
+                        <span className="sr-only">Toggle menu</span>
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                      <DropdownMenuItem>Edit</DropdownMenuItem>
+                      <DropdownMenuItem>Delete</DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </TableCell>
+              </TableRow>
+            ))}
+             {!isLoading && !products?.length && (
+              <TableRow>
+                <TableCell colSpan={7} className="text-center">
+                  No products found.
+                </TableCell>
+              </TableRow>
+            )}
           </TableBody>
         </Table>
       </CardContent>
       <CardFooter>
         <div className="text-xs text-muted-foreground">
-          Showing <strong>0</strong> of <strong>0</strong> products
+          Showing <strong>{products?.length ?? 0}</strong> of <strong>{products?.length ?? 0}</strong> products
         </div>
       </CardFooter>
     </Card>

@@ -3,10 +3,11 @@ export type Product = {
   name: string;
   category: string;
   price: number;
-  stock: number;
-  imageUrl: string;
-  imageHint: string;
+  imageUrl?: string;
+  imageHint?: string;
   description: string;
+  createdAt: any; // Using 'any' for Firestore ServerTimestamp compatibility
+  updatedAt: any; // Using 'any' for Firestore ServerTimestamp compatibility
 };
 
 export type Order = {
