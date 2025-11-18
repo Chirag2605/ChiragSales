@@ -34,38 +34,13 @@ const categories = [
   { name: 'Accessories', href: '/user/dashboard?category=accessories' },
 ];
 
-export default function UserLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const auth = useAuth();
-  const { user, isUserLoading } = useUser();
-  const router = useRouter();
+const NavLinks = () => {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const currentCategory = searchParams.get('category');
 
-  useEffect(() => {
-    if (!isUserLoading && !user) {
-      router.push('/login');
-    }
-  }, [user, isUserLoading, router]);
-
-  if (isUserLoading || !user) {
-    return (
-      <div className="flex min-h-screen w-full items-center justify-center">
-        <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-      </div>
-    );
-  }
-
-  const handleLogout = () => {
-    auth.signOut();
-  };
-
-  const NavLinks = () => (
-     <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
+  return (
+    <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
       <Link
         href="/user/dashboard"
         className={cn(
@@ -89,7 +64,37 @@ export default function UserLayout({
         </Link>
       ))}
     </nav>
-  )
+  );
+};
+
+
+export default function UserLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const auth = useAuth();
+  const { user, isUserLoading } = useUser();
+  const router = useRouter();
+
+
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.push('/login');
+    }
+  }, [user, isUserLoading, router]);
+
+  if (isUserLoading || !user) {
+    return (
+      <div className="flex min-h-screen w-full items-center justify-center">
+        <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+      </div>
+    );
+  }
+
+  const handleLogout = () => {
+    auth.signOut();
+  };
 
   return (
     <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
