@@ -27,7 +27,7 @@
  *
  * Structural Segregation:
  * Customer and employee data are stored in separate top-level collections to allow for different access control policies.
- * Rules refreshed to ensure latest deployment.
+ * Rules refreshed and redeployed to ensure latest deployment.
  */
 rules_version = '2';
 service cloud.firestore {
@@ -104,14 +104,19 @@ service cloud.firestore {
       allow list: if isSignedIn() && isOwner(employeeId);
     }
     
-    // User profile and role management
+    /**
+     * @description Manages access to user profiles, which store role information.
+     * @path /users/{userId}
+     * @allow (create) A user can create their own profile document, typically on sign-up.
+     * @allow (get) An authenticated user can read their own profile to check their role. Admins can read any user's profile.
+     * @allow (list) Only admins can list all user profiles.
+     * @deny (update, delete) Direct updates or deletions are disallowed to prevent role escalation.
+     */
     match /users/{userId} {
-      // Allow users to create their own profile document
       allow create: if request.auth.uid == userId;
-      // Allow users to read their own profile to check roles
-      allow get: if request.auth.uid == userId;
-      // Prevent users from updating or deleting their own profile directly
-      allow update, delete: if false; // or if an admin role is required
+      allow get: if request.auth.uid == userId || isAdmin();
+      allow list: if isAdmin();
+      allow update, delete: if false;
     }
 
     // Helper functions
@@ -124,7 +129,11 @@ service cloud.firestore {
     }
 
     function getUserRole(userId) {
-      return get(/databases/$(database)/documents/users/$(userId)).data.role;
+      let userDoc = get(/databases/$(database)/documents/users/$(userId));
+      if (userDoc.data != null) {
+        return userDoc.data.role;
+      }
+      return 'user';
     }
     
     function isAdmin() {
