@@ -27,6 +27,7 @@
  *
  * Structural Segregation:
  * Customer and employee data are stored in separate top-level collections to allow for different access control policies.
+ * Rules refreshed to ensure latest deployment.
  */
 rules_version = '2';
 service cloud.firestore {
