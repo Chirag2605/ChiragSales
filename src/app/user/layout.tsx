@@ -13,7 +13,7 @@ import {
 import { Logo } from '@/components/logo';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { useAuth, useUser } from '@/firebase';
-import { useRouter, usePathname, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import {
   Sheet,
@@ -21,51 +21,9 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet';
 import {
-  Home,
   Menu
 } from 'lucide-react';
-import Link from 'next/link';
-import { cn } from '@/lib/utils';
-
-const categories = [
-  { name: 'Electronics', href: '/user/dashboard?category=electronics' },
-  { name: 'Wearables', href: '/user/dashboard?category=wearables' },
-  { name: 'Computers', href: '/user/dashboard?category=computers' },
-  { name: 'Accessories', href: '/user/dashboard?category=accessories' },
-];
-
-const NavLinks = () => {
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const currentCategory = searchParams.get('category');
-
-  return (
-    <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
-      <Link
-        href="/user/dashboard"
-        className={cn(
-          'flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary',
-          pathname === '/user/dashboard' && !currentCategory && 'bg-muted text-primary'
-        )}
-      >
-        <Home className="h-4 w-4" />
-        All Products
-      </Link>
-      {categories.map((category) => (
-        <Link
-          key={category.name}
-          href={category.href}
-          className={cn(
-            'flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary',
-            currentCategory === category.name.toLowerCase() && 'bg-muted text-primary'
-          )}
-        >
-          {category.name}
-        </Link>
-      ))}
-    </nav>
-  );
-};
+import { NavLinks } from './components/nav-links';
 
 
 export default function UserLayout({
