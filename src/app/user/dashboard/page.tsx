@@ -14,10 +14,12 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { AspectRatio } from '@/components/ui/aspect-ratio';
+import { useSearchParams } from 'next/navigation';
 
-export default function UserDashboardPage({ searchParams }: { searchParams?: { category?: string } }) {
+export default function UserDashboardPage() {
   const firestore = useFirestore();
-  const category = searchParams?.category;
+  const searchParams = useSearchParams();
+  const category = searchParams.get('category');
 
   const productsQuery = useMemoFirebase(
     () => {
