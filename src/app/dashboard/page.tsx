@@ -35,6 +35,10 @@ import {
   YAxis,
   Tooltip,
 } from 'recharts';
+import {
+  ChartContainer,
+  ChartTooltipContent,
+} from "@/components/ui/chart";
 import { revenueData, orders } from '@/lib/data';
 import Link from 'next/link';
 
@@ -147,7 +151,15 @@ export default function Dashboard() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={300}>
+            <ChartContainer
+              config={{
+                revenue: {
+                  label: "Revenue",
+                  color: "hsl(var(--chart-1))",
+                },
+              }}
+              className="min-h-[300px] w-full"
+            >
               <BarChart data={revenueData.slice(0, 6)}>
                 <XAxis
                   dataKey="month"
@@ -164,11 +176,8 @@ export default function Dashboard() {
                   tickFormatter={(value) => `$${value / 1000}K`}
                 />
                 <Tooltip
-                  cursor={{ fill: 'hsl(var(--muted))' }}
-                  contentStyle={{
-                    backgroundColor: 'hsl(var(--background))',
-                    borderColor: 'hsl(var(--border))',
-                  }}
+                  cursor={{ fill: "hsl(var(--muted))" }}
+                  content={<ChartTooltipContent hideLabel />}
                 />
                 <Bar
                   dataKey="revenue"
@@ -176,7 +185,7 @@ export default function Dashboard() {
                   radius={[4, 4, 0, 0]}
                 />
               </BarChart>
-            </ResponsiveContainer>
+            </ChartContainer>
           </CardContent>
         </Card>
       </div>
