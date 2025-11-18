@@ -16,7 +16,7 @@ import { Badge } from '@/components/ui/badge';
 
 const navLinks = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutGrid },
-  { href: '/dashboard/orders', label: 'Orders', icon: ShoppingCart, badge: 6 },
+  { href: '/dashboard/orders', label: 'Orders', icon: ShoppingCart, badge: 0 },
   { href: '/dashboard/products', label: 'Products', icon: Package },
   { href: '/dashboard/customers', label: 'Customers', icon: Users },
   { href: '/dashboard/employees', label: 'Employees', icon: UsersRound },
