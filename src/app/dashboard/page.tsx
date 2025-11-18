@@ -35,9 +35,9 @@ export default function Dashboard() {
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">$0.00</div>
+            <div className="text-2xl font-bold">$45,231.89</div>
             <p className="text-xs text-muted-foreground">
-              +0.0% from last month
+              +20.1% from last month
             </p>
           </CardContent>
         </Card>
@@ -47,9 +47,9 @@ export default function Dashboard() {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">+0</div>
+            <div className="text-2xl font-bold">+2350</div>
             <p className="text-xs text-muted-foreground">
-              +0.0% from last month
+              +180.1% from last month
             </p>
           </CardContent>
         </Card>
@@ -59,9 +59,9 @@ export default function Dashboard() {
             <CreditCard className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">+0</div>
+            <div className="text-2xl font-bold">+12,234</div>
             <p className="text-xs text-muted-foreground">
-              +0% from last month
+              +19% from last month
             </p>
           </CardContent>
         </Card>
@@ -71,9 +71,9 @@ export default function Dashboard() {
             <Activity className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">+0</div>
+            <div className="text-2xl font-bold">+573</div>
             <p className="text-xs text-muted-foreground">
-              +0 since last hour
+              +201 since last hour
             </p>
           </CardContent>
         </Card>
