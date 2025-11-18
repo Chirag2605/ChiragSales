@@ -77,7 +77,9 @@ export default function CustomersPage() {
                       <Avatar className="h-9 w-9">
                         <AvatarImage src="" alt="Avatar" />
                         <AvatarFallback>
-                          {customer.email.charAt(0).toUpperCase()}
+                          {customer.email
+                            ? customer.email.charAt(0).toUpperCase()
+                            : 'C'}
                         </AvatarFallback>
                       </Avatar>
                       <div className="grid gap-0.5">

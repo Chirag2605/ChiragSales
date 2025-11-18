@@ -78,7 +78,9 @@ export default function EmployeesPage() {
                       <Avatar className="h-9 w-9">
                         <AvatarImage src="" alt="Avatar" />
                         <AvatarFallback>
-                          {employee.email.charAt(0).toUpperCase()}
+                          {employee.email
+                            ? employee.email.charAt(0).toUpperCase()
+                            : 'E'}
                         </AvatarFallback>
                       </Avatar>
                       <div className="font-medium">{employee.email}</div>
