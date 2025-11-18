@@ -11,7 +11,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import Link from 'next/link';
 import { useAuth, useUser, useFirestore, setDocumentNonBlocking } from '@/firebase';
-import { initiateEmailSignUp } from '@/firebase/non-blocking-login';
 import { useRouter } from 'next/navigation';
 import { useState, FormEvent, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
@@ -30,7 +29,8 @@ export default function SignupPage() {
 
   useEffect(() => {
     if (!isUserLoading && user) {
-      router.push('/dashboard');
+      // If user is already logged in, redirect them
+      router.push('/user/dashboard');
     }
   }, [user, isUserLoading, router]);
 
@@ -44,10 +44,15 @@ export default function SignupPage() {
       const userDocRef = doc(firestore, 'users', newUser.uid);
       const userProfile = {
         email: newUser.email,
-        role: 'user', // Default role
+        uid: newUser.uid,
+        role: 'user', // Default role for new sign-ups
       };
 
+      // This is a non-blocking write. The user will be redirected immediately.
       setDocumentNonBlocking(userDocRef, userProfile, { merge: true });
+
+      // Redirect to the user dashboard after successful sign-up
+      router.push('/user/dashboard');
 
     } catch (error: any) {
       setIsLoading(false);

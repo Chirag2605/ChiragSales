@@ -16,9 +16,9 @@ import { ThemeToggle } from '@/components/theme-toggle';
 import { Menu, Search } from 'lucide-react';
 import { SidebarNav } from './components/sidebar-nav';
 import { Input } from '@/components/ui/input';
-import { useAuth, useUser, useFirestore, useMemoFirebase } from '@/firebase';
+import { useAuth, useUser, useFirestore } from '@/firebase';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { doc, getDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 
@@ -32,6 +32,7 @@ export default function DashboardLayout({
   const { user, isUserLoading } = useUser();
   const router = useRouter();
   const { toast } = useToast();
+  const [isAuthorized, setIsAuthorized] = useState(false);
 
   useEffect(() => {
     if (isUserLoading) {
@@ -43,24 +44,38 @@ export default function DashboardLayout({
       return;
     }
 
-    const checkAdminRole = async () => {
+    const checkUserRole = async () => {
       const userDocRef = doc(firestore, 'users', user.uid);
       try {
         const userDoc = await getDoc(userDocRef);
-        if (userDoc.exists() && userDoc.data().role === 'admin') {
-          // User is admin, allow access
+        if (userDoc.exists()) {
+          const userData = userDoc.data();
+          if (userData.role === 'admin') {
+            setIsAuthorized(true);
+          } else if (userData.role === 'user') {
+            router.push('/user/dashboard');
+          } else {
+            // No role or unknown role, deny access
+            await auth.signOut();
+            toast({
+              variant: 'destructive',
+              title: 'Access Denied',
+              description: 'You do not have a valid role assigned.',
+            });
+            router.push('/login');
+          }
         } else {
-          // Not an admin, log out and redirect
+          // User document doesn't exist, deny access
           await auth.signOut();
           toast({
             variant: 'destructive',
             title: 'Access Denied',
-            description: 'You do not have permission to access the admin panel.',
+            description: 'User profile not found.',
           });
           router.push('/login');
         }
       } catch (error) {
-        console.error('Error checking admin role:', error);
+        console.error('Error checking user role:', error);
         await auth.signOut();
         toast({
           variant: 'destructive',
@@ -71,10 +86,10 @@ export default function DashboardLayout({
       }
     };
 
-    checkAdminRole();
+    checkUserRole();
   }, [user, isUserLoading, router, auth, firestore, toast]);
 
-  if (isUserLoading || !user) {
+  if (isUserLoading || !isAuthorized) {
     return (
       <div className="flex min-h-screen w-full items-center justify-center">
         <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent" />
