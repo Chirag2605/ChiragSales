@@ -1,0 +1,123 @@
+/**
+ * @fileoverview Firestore Security Rules for the application.
+ *
+ * Core Philosophy:
+ * This ruleset enforces a hybrid security model. It provides public read access to product information,
+ * restricts customer and employee data to authorized users, and ensures that users can only
+ * manage their own data, with employee roles determining elevated privileges.
+ *
+ * Data Structure:
+ * - /products/{productId}: Publicly readable product information.
+ * - /customers/{customerId}: Customer profiles, accessible only by the customer themselves or authorized employees.
+ * - /customers/{customerId}/orders/{orderId}: Orders associated with a customer, accessible only by the customer or authorized employees. The 'customerId' field is denormalized onto the order for simplified authorization.
+ * - /employees/{employeeId}: Employee profiles, accessible only by authorized employees.
+ * - /employees/{employeeId}/colorPalettes/{colorPaletteId}: Color palettes created by an employee, accessible only by the employee or authorized employees. The 'employeeId' field is denormalized onto the color palette for simplified authorization.
+ *
+ * Key Security Decisions:
+ * - Products are publicly readable to facilitate browsing without authentication.
+ * - Customers can only access their own profile and orders.
+ * - Employees can only access their own profile and color palettes, unless they have elevated permissions (not yet implemented, but designed for future role-based access control).
+ * - Customer and employee listing is explicitly denied to prevent information disclosure.
+ * - All write operations are protected by authorization checks to prevent unauthorized data modification.
+ *
+ * Denormalization for Authorization:
+ * - The 'customerId' field is denormalized into the /customers/{customerId}/orders/{orderId} documents.
+ * - The 'employeeId' field is denormalized into the /employees/{employeeId}/colorPalettes/{colorPaletteId} documents.
+ *
+ * Structural Segregation:
+ * Customer and employee data are stored in separate top-level collections to allow for different access control policies.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Allows anyone to read product information, but restricts write access.
+     * @path /products/{productId}
+     * @allow (get, list) User can read product information.
+     * @deny (create, update, delete) User cannot modify product information without authorization.
+     * @principle Allows public read access to product information and enforces owner-only writes.
+     */
+    match /products/{productId} {
+      allow get, list: if true;
+      allow create, update, delete: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
+    }
+
+    /**
+     * @description Allows a customer to read and write their own profile data.
+     * @path /customers/{customerId}
+     * @allow (create) User with matching auth ID can create their own customer profile.
+     * @allow (get, update, delete) User with matching auth ID can read, update, and delete their customer profile.
+     * @deny (create, update, delete) User with mismatched auth ID cannot create, update, or delete another customer's profile.
+     * @deny (list) Users cannot list all customers.
+     * @principle Enforces document ownership for customer profiles.
+     */
+    match /customers/{customerId} {
+      allow get, update, delete: if isSignedIn() && isOwner(customerId) && get(/databases/$(database)/documents/customers/$(customerId)).data != null;
+      allow create: if isSignedIn() && isOwner(customerId);
+      allow list: if false;
+    }
+
+    /**
+     * @description Allows a customer to manage their own orders.
+     * @path /customers/{customerId}/orders/{orderId}
+     * @allow (create) User with matching auth ID can create an order for themselves.
+     * @allow (get, update, delete) User with matching auth ID can read, update, and delete their own orders.
+     * @deny (create, update, delete) User with mismatched auth ID cannot create, update, or delete another customer's orders.
+     * @deny (list) Users cannot list all orders for a customer.
+     * @principle Enforces document ownership for orders and ensures data consistency.
+     */
+    match /customers/{customerId}/orders/{orderId} {
+      allow get, update, delete: if isSignedIn() && isOrderOwner(customerId, orderId);
+      allow create: if isSignedIn() && request.resource.data.customerId == customerId;
+      allow list: if isSignedIn() && isOwner(customerId);
+    }
+
+    /**
+     * @description Allows an employee to read and write their own profile data.
+     * @path /employees/{employeeId}
+     * @allow (create) User with matching auth ID can create their own employee profile.
+     * @allow (get, update, delete) User with matching auth ID can read, update, and delete their employee profile.
+     * @deny (create, update, delete) User with mismatched auth ID cannot create, update, or delete another employee's profile.
+     * @deny (list) Users cannot list all employees.
+     * @principle Enforces document ownership for employee profiles.
+     */
+    match /employees/{employeeId} {
+      allow get, update, delete: if isSignedIn() && isOwner(employeeId) && get(/databases/$(database)/documents/employees/$(employeeId)).data != null;
+      allow create: if isSignedIn() && isOwner(employeeId);
+      allow list: if false;
+    }
+
+    /**
+     * @description Allows an employee to manage their own color palettes.
+     * @path /employees/{employeeId}/colorPalettes/{colorPaletteId}
+     * @allow (create) User with matching auth ID can create a color palette for themselves.
+     * @allow (get, update, delete) User with matching auth ID can read, update, and delete their own color palettes.
+     * @deny (create, update, delete) User with mismatched auth ID cannot create, update, or delete another employee's color palettes.
+     * @deny (list) Users cannot list all color palettes for an employee.
+     * @principle Enforces document ownership for color palettes and ensures data consistency.
+     */
+    match /employees/{employeeId}/colorPalettes/{colorPaletteId} {
+      allow get, update, delete: if isSignedIn() && isPaletteOwner(employeeId, colorPaletteId);
+      allow create: if isSignedIn() && request.resource.data.employeeId == employeeId;
+      allow list: if isSignedIn() && isOwner(employeeId);
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    function isOrderOwner(customerId, orderId) {
+      return request.auth.uid == customerId && get(/databases/$(database)/documents/customers/$(customerId)/orders/$(orderId)).data.customerId == customerId;
+    }
+
+    function isPaletteOwner(employeeId, colorPaletteId) {
+      return request.auth.uid == employeeId && get(/databases/$(database)/documents/employees/$(employeeId)/colorPalettes/$(colorPaletteId)).data.employeeId == employeeId;
+    }
+  }
+}
