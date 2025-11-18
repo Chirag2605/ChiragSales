@@ -38,3 +38,9 @@ export type Employee = {
   avatarUrl: string;
   lastLogin: string;
 };
+
+export type User = {
+  uid: string;
+  email: string;
+  role: 'admin' | 'user';
+}
