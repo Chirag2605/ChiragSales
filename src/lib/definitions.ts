@@ -1,0 +1,39 @@
+export type Product = {
+  id: string;
+  name: string;
+  category: string;
+  price: number;
+  stock: number;
+  imageUrl: string;
+  imageHint: string;
+  description: string;
+};
+
+export type Order = {
+  id: string;
+  customerName: string;
+  customerEmail: string;
+  date: string;
+  status: 'Pending' | 'Processing' | 'Shipped' | 'Delivered' | 'Cancelled';
+  total: number;
+  itemCount: number;
+};
+
+export type Customer = {
+  id: string;
+  name: string;
+  email: string;
+  avatarUrl: string;
+  totalSpent: number;
+  orderCount: number;
+  joinDate: string;
+};
+
+export type Employee = {
+  id:string;
+  name: string;
+  email: string;
+  role: 'Admin' | 'Manager' | 'Support';
+  avatarUrl: string;
+  lastLogin: string;
+};
