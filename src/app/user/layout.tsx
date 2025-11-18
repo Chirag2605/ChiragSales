@@ -13,7 +13,7 @@ import {
 import { Logo } from '@/components/logo';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { useAuth, useUser } from '@/firebase';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { useEffect } from 'react';
 import {
   Sheet,
@@ -22,12 +22,17 @@ import {
 } from '@/components/ui/sheet';
 import {
   Home,
-  Menu,
-  Package,
-  ShoppingCart,
-  Users,
+  Menu
 } from 'lucide-react';
 import Link from 'next/link';
+import { cn } from '@/lib/utils';
+
+const categories = [
+  { name: 'Electronics', href: '/user/dashboard?category=electronics' },
+  { name: 'Wearables', href: '/user/dashboard?category=wearables' },
+  { name: 'Computers', href: '/user/dashboard?category=computers' },
+  { name: 'Accessories', href: '/user/dashboard?category=accessories' },
+];
 
 export default function UserLayout({
   children,
@@ -37,6 +42,9 @@ export default function UserLayout({
   const auth = useAuth();
   const { user, isUserLoading } = useUser();
   const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const currentCategory = searchParams.get('category');
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -56,6 +64,33 @@ export default function UserLayout({
     auth.signOut();
   };
 
+  const NavLinks = () => (
+     <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
+      <Link
+        href="/user/dashboard"
+        className={cn(
+          'flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary',
+          pathname === '/user/dashboard' && !currentCategory && 'bg-muted text-primary'
+        )}
+      >
+        <Home className="h-4 w-4" />
+        All Products
+      </Link>
+      {categories.map((category) => (
+        <Link
+          key={category.name}
+          href={category.href}
+          className={cn(
+            'flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary',
+            currentCategory === category.name.toLowerCase() && 'bg-muted text-primary'
+          )}
+        >
+          {category.name}
+        </Link>
+      ))}
+    </nav>
+  )
+
   return (
     <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
        <div className="hidden border-r bg-muted/40 md:block">
@@ -64,39 +99,7 @@ export default function UserLayout({
             <Logo />
           </div>
           <div className="flex-1">
-            <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
-              <Link
-                href="#"
-                className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary"
-              >
-                <Home className="h-4 w-4" />
-                All Products
-              </Link>
-              <Link
-                href="#"
-                className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary"
-              >
-                Electronics
-              </Link>
-              <Link
-                href="#"
-                className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary"
-              >
-                Wearables
-              </Link>
-              <Link
-                href="#"
-                className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary"
-              >
-                Computers
-              </Link>
-              <Link
-                href="#"
-                className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary"
-              >
-                Accessories
-              </Link>
-            </nav>
+            <NavLinks />
           </div>
         </div>
       </div>
@@ -121,37 +124,7 @@ export default function UserLayout({
                 <div className="mb-4 flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6">
                   <Logo />
                 </div>
-                <Link
-                href="#"
-                className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary"
-              >
-                <Home className="h-4 w-4" />
-                All Products
-              </Link>
-              <Link
-                href="#"
-                className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary"
-              >
-                Electronics
-              </Link>
-              <Link
-                href="#"
-                className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary"
-              >
-                Wearables
-              </Link>
-              <Link
-                href="#"
-                className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary"
-              >
-                Computers
-              </Link>
-              <Link
-                href="#"
-                className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary"
-              >
-                Accessories
-              </Link>
+                 <NavLinks />
               </nav>
             </SheetContent>
           </Sheet>
@@ -165,10 +138,10 @@ export default function UserLayout({
             <DropdownMenuTrigger asChild>
               <Button variant="secondary" size="icon" className="rounded-full">
                 <Avatar className="h-8 w-8">
-                  <AvatarImage
-                    src={user.photoURL ?? ''}
+                  {user.photoURL && <AvatarImage
+                    src={user.photoURL}
                     alt={user.displayName ?? ''}
-                  />
+                  />}
                    <AvatarFallback>
                     {user.email?.charAt(0).toUpperCase() ?? 'U'}
                   </AvatarFallback>
@@ -184,7 +157,7 @@ export default function UserLayout({
           </DropdownMenu>
         </div>
       </header>
-      <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
+      <main className="flex flex-1 flex-col gap-4 bg-background p-4 md:gap-8 md:p-8">
         {children}
       </main>
       </div>

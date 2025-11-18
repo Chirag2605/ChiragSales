@@ -2,7 +2,7 @@
 
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import type { Product } from '@/lib/definitions';
-import { collection, query } from 'firebase/firestore';
+import { collection, query, where } from 'firebase/firestore';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import {
@@ -14,46 +14,57 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { AspectRatio } from '@/components/ui/aspect-ratio';
-import { Badge } from '@/components/ui/badge';
-import { Heart } from 'lucide-react';
 
-export default function UserDashboardPage() {
+export default function UserDashboardPage({ searchParams }: { searchParams?: { category?: string } }) {
   const firestore = useFirestore();
+  const category = searchParams?.category;
+
   const productsQuery = useMemoFirebase(
-    () => (firestore ? query(collection(firestore, 'products')) : null),
-    [firestore]
+    () => {
+      if (!firestore) return null;
+      const productsCollection = collection(firestore, 'products');
+      if (category) {
+        return query(productsCollection, where('category', '==', category));
+      }
+      return query(productsCollection);
+    },
+    [firestore, category]
   );
+  
   const { data: products, isLoading } = useCollection<Product>(productsQuery);
+
+  const pageTitle = category ? category.charAt(0).toUpperCase() + category.slice(1) : 'All Products';
+  const pageDescription = category ? `Browse our collection of ${category}.` : 'Check out our latest collection.';
 
   return (
     <div className="flex-1">
       <main className="p-4 sm:p-6">
         <div className="mb-8">
-          <h1 className="text-4xl font-bold tracking-tight">Products</h1>
+          <h1 className="text-4xl font-bold tracking-tight">{pageTitle}</h1>
           <p className="mt-2 text-lg text-muted-foreground">
-            Check out our latest collection.
+            {pageDescription}
           </p>
         </div>
         {isLoading && (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {[...Array(8)].map((_, i) => (
               <Card key={i} className="animate-pulse">
-                <CardHeader>
+                <CardHeader className="p-0">
                   <AspectRatio ratio={4 / 3} className="bg-muted" />
                 </CardHeader>
-                <CardContent>
+                <CardContent className="p-4">
                   <div className="h-6 w-3/4 rounded bg-muted"></div>
                   <div className="mt-2 h-4 w-1/4 rounded bg-muted"></div>
                 </CardContent>
-                <CardFooter className="flex justify-between">
-                  <div className="h-10 w-24 rounded bg-muted"></div>
-                  <div className="h-10 w-24 rounded bg-muted"></div>
+                <CardFooter className="flex justify-between gap-2 p-4 pt-0">
+                  <div className="h-10 w-full rounded bg-muted"></div>
+                  <div className="h-10 w-full rounded bg-muted"></div>
                 </CardFooter>
               </Card>
             ))}
           </div>
         )}
-        {!isLoading && products && (
+        {!isLoading && products && products.length > 0 && (
           <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {products.map((product) => (
               <Card key={product.id} className="group relative">
@@ -96,14 +107,14 @@ export default function UserDashboardPage() {
             ))}
           </div>
         )}
-         {!isLoading && !products?.length && (
+         {!isLoading && (!products || products.length === 0) && (
             <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed shadow-sm h-[400px]">
                 <div className="flex flex-col items-center gap-1 text-center">
                     <h3 className="text-2xl font-bold tracking-tight">
-                        No products yet
+                        No products found
                     </h3>
                     <p className="text-sm text-muted-foreground">
-                        Products added by the admin will show up here.
+                        There are no products in this category.
                     </p>
                 </div>
             </div>
