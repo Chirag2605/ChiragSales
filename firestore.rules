@@ -46,7 +46,7 @@ service cloud.firestore {
     }
 
     function getUserRole(userId) {
-      return get(/databases/$(database)/documents/users/$(userId)).data.role != null ? get(/databases/$(database)/documents/users/$(userId)).data.role : 'user';
+      return get(/databases/$(database)/documents/users/$(userId)).data.role;
     }
     
     function isAdmin() {
