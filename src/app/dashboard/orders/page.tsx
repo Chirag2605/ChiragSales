@@ -49,7 +49,7 @@ export default function OrdersPage() {
         <Card>
           <CardHeader className="pb-2">
             <CardDescription>This Week</CardDescription>
-            <CardTitle className="text-4xl">$0</CardTitle>
+            <CardTitle className="text-4xl">₹0</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-xs text-muted-foreground">
@@ -60,7 +60,7 @@ export default function OrdersPage() {
         <Card>
           <CardHeader className="pb-2">
             <CardDescription>This Month</CardDescription>
-            <CardTitle className="text-4xl">$0</CardTitle>
+            <CardTitle className="text-4xl">₹0</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-xs text-muted-foreground">
