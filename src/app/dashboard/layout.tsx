@@ -16,9 +16,11 @@ import { ThemeToggle } from '@/components/theme-toggle';
 import { Menu, Search } from 'lucide-react';
 import { SidebarNav } from './components/sidebar-nav';
 import { Input } from '@/components/ui/input';
-import { useAuth, useUser } from '@/firebase';
+import { useAuth, useUser, useFirestore, useMemoFirebase } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
+import { doc, getDoc } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
 
 export default function DashboardLayout({
   children,
@@ -26,14 +28,51 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const auth = useAuth();
+  const firestore = useFirestore();
   const { user, isUserLoading } = useUser();
   const router = useRouter();
+  const { toast } = useToast();
 
   useEffect(() => {
-    if (!isUserLoading && !user) {
-      router.push('/login');
+    if (isUserLoading) {
+      return; // Wait until user auth state is loaded
     }
-  }, [user, isUserLoading, router]);
+
+    if (!user) {
+      router.push('/login');
+      return;
+    }
+
+    const checkAdminRole = async () => {
+      const userDocRef = doc(firestore, 'users', user.uid);
+      try {
+        const userDoc = await getDoc(userDocRef);
+        if (userDoc.exists() && userDoc.data().role === 'admin') {
+          // User is admin, allow access
+        } else {
+          // Not an admin, log out and redirect
+          await auth.signOut();
+          toast({
+            variant: 'destructive',
+            title: 'Access Denied',
+            description: 'You do not have permission to access the admin panel.',
+          });
+          router.push('/login');
+        }
+      } catch (error) {
+        console.error('Error checking admin role:', error);
+        await auth.signOut();
+        toast({
+          variant: 'destructive',
+          title: 'Authentication Error',
+          description: 'Could not verify your permissions. Please try again.',
+        });
+        router.push('/login');
+      }
+    };
+
+    checkAdminRole();
+  }, [user, isUserLoading, router, auth, firestore, toast]);
 
   if (isUserLoading || !user) {
     return (

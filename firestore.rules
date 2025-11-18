@@ -12,6 +12,7 @@
  * - /customers/{customerId}/orders/{orderId}: Orders associated with a customer, accessible only by the customer or authorized employees. The 'customerId' field is denormalized onto the order for simplified authorization.
  * - /employees/{employeeId}: Employee profiles, accessible only by authorized employees.
  * - /employees/{employeeId}/colorPalettes/{colorPaletteId}: Color palettes created by an employee, accessible only by the employee or authorized employees. The 'employeeId' field is denormalized onto the color palette for simplified authorization.
+ * - /users/{userId}: Stores user roles and basic profile information for authentication purposes.
  *
  * Key Security Decisions:
  * - Products are publicly readable to facilitate browsing without authentication.
@@ -103,11 +104,14 @@ service cloud.firestore {
       allow list: if isSignedIn() && isOwner(employeeId);
     }
     
-    // Catch-all for user creation.
-    // Allow users to be created, but not read, updated, or deleted directly.
+    // User profile and role management
     match /users/{userId} {
-      allow create: if true;
-      allow read, update, delete: if isSignedIn() && isOwner(userId);
+      // Allow users to create their own profile document
+      allow create: if request.auth.uid == userId;
+      // Allow users to read their own profile to check roles
+      allow get: if request.auth.uid == userId;
+      // Prevent users from updating or deleting their own profile directly
+      allow update, delete: if false; // or if an admin role is required
     }
 
     // Helper functions

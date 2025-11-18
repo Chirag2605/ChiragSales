@@ -10,14 +10,17 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import Link from 'next/link';
-import { useAuth, useUser } from '@/firebase';
+import { useAuth, useUser, useFirestore, setDocumentNonBlocking } from '@/firebase';
 import { initiateEmailSignUp } from '@/firebase/non-blocking-login';
 import { useRouter } from 'next/navigation';
 import { useState, FormEvent, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
+import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { doc } from 'firebase/firestore';
 
 export default function SignupPage() {
   const auth = useAuth();
+  const firestore = useFirestore();
   const { user, isUserLoading } = useUser();
   const router = useRouter();
   const { toast } = useToast();
@@ -35,8 +38,17 @@ export default function SignupPage() {
     e.preventDefault();
     setIsLoading(true);
     try {
-      await initiateEmailSignUp(auth, email, password);
-      // The onAuthStateChanged listener in the layout will handle the redirect
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      const newUser = userCredential.user;
+      
+      const userDocRef = doc(firestore, 'users', newUser.uid);
+      const userProfile = {
+        email: newUser.email,
+        role: 'user', // Default role
+      };
+
+      setDocumentNonBlocking(userDocRef, userProfile, { merge: true });
+
     } catch (error: any) {
       setIsLoading(false);
       toast({

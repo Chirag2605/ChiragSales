@@ -201,6 +201,36 @@
         "accentColor",
         "employeeId"
       ]
+    },
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user in the system for authentication purposes.",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "The user's unique ID from Firebase Authentication."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address.",
+          "format": "email"
+        },
+        "role": {
+          "type": "string",
+          "description": "The user's role in the system (e.g., admin, user).",
+          "enum": [
+            "admin",
+            "user"
+          ]
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "role"
+      ]
     }
   },
   "auth": {
@@ -295,6 +325,22 @@
             {
               "name": "colorPaletteId",
               "description": "The unique identifier for the color palette."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user roles and basic profile information for authentication purposes. Users can read their own profile but cannot write to it.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user, matching their Firebase Auth UID."
             }
           ]
         }
