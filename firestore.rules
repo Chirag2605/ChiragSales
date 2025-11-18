@@ -102,6 +102,13 @@ service cloud.firestore {
       allow create: if isSignedIn() && request.resource.data.employeeId == employeeId;
       allow list: if isSignedIn() && isOwner(employeeId);
     }
+    
+    // Catch-all for user creation.
+    // Allow users to be created, but not read, updated, or deleted directly.
+    match /users/{userId} {
+      allow create: if true;
+      allow read, update, delete: if isSignedIn() && isOwner(userId);
+    }
 
     // Helper functions
     function isSignedIn() {
