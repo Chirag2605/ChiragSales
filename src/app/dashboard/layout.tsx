@@ -89,7 +89,7 @@ export default function DashboardLayout({
     checkUserRole();
   }, [user, isUserLoading, router, auth, firestore, toast]);
 
-  if (isUserLoading || !isAuthorized) {
+  if (isUserLoading || !isAuthorized || !user) {
     return (
       <div className="flex min-h-screen w-full items-center justify-center">
         <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent" />
