@@ -22,9 +22,9 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { PlusCircle, Loader2 } from 'lucide-react';
-import { useState, FormEvent } from 'react';
+import { useState, FormEvent, useRef, useEffect } from 'react';
 import { useFirestore, addDocumentNonBlocking } from '@/firebase';
-import { collection } from 'firebase/firestore';
+import { collection, serverTimestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 
 export function AddProductSheet() {
@@ -35,6 +35,7 @@ export function AddProductSheet() {
   const [price, setPrice] = useState('');
   const [category, setCategory] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -53,15 +54,24 @@ export function AddProductSheet() {
       description,
       price: parseFloat(price),
       category,
-      createdAt: new Date(),
-      updatedAt: new Date(),
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
     };
+
+    if (!firestore) {
+        toast({
+            variant: 'destructive',
+            title: 'Firestore not available',
+            description: 'Please try again later.',
+        });
+        setIsLoading(false);
+        return;
+    }
 
     const productsCollection = collection(firestore, 'products');
     addDocumentNonBlocking(productsCollection, productData);
 
-    // Note: addDocumentNonBlocking is non-blocking, so we don't await it.
-    // The UI can give immediate feedback.
+    // addDocumentNonBlocking is non-blocking, so UI can give immediate feedback.
     setIsLoading(false);
     toast({
       title: 'Product Added',
@@ -73,18 +83,12 @@ export function AddProductSheet() {
     setDescription('');
     setPrice('');
     setCategory('');
-
-    // Programmatically close the sheet by finding the close button and clicking it
-    // This is a workaround since SheetClose doesn't have a programmatic trigger
-    const closeButton = document.querySelector(
-      '[data-radix-dialog-title="Add a new product"] ~ button[aria-label="Close"]'
-    ) as HTMLElement;
-    closeButton?.click();
+    setIsOpen(false);
   };
 
 
   return (
-    <Sheet>
+    <Sheet open={isOpen} onOpenChange={setIsOpen}>
       <SheetTrigger asChild>
         <Button size="sm" className="h-8 gap-1">
           <PlusCircle className="h-3.5 w-3.5" />
