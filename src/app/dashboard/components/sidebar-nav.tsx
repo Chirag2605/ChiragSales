@@ -9,7 +9,6 @@ import {
   LayoutGrid,
   Settings,
   UsersRound,
-  Video,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
@@ -20,7 +19,6 @@ const navLinks = [
   { href: '/dashboard/products', label: 'Products', icon: Package },
   { href: '/dashboard/customers', label: 'Customers', icon: Users },
   { href: '/dashboard/employees', label: 'Employees', icon: UsersRound },
-  { href: '/dashboard/video', label: 'Video Generation', icon: Video },
   { href: '/dashboard/settings', label: 'Settings', icon: Settings },
 ];
 
